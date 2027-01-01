@@ -1,0 +1,504 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:4bb3096d-8fb4-4aae-b406-0b8a27a125ef",
+  "version": 5,
+  "metadata": {
+    "timestamp": "2027-01-01T18:09:50+08:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": ".NET SDK (dotnet)",
+          "version": "10.0.403",
+          "description": "Build/restore/test/publish toolchain on PATH (C:\\Program Files\\dotnet). Measured via `dotnet --version` / `dotnet --list-sdks` / `dotnet --list-runtimes` on 2027-01-01."
+        },
+        {
+          "type": "application",
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.16",
+          "description": "Shared runtime executing the net10.0 test host; 10.0.14 and 8.0.34 also installed on the measurement machine."
+        },
+        {
+          "type": "application",
+          "name": "Microsoft.WindowsDesktop.App",
+          "version": "10.0.16",
+          "description": "WindowsDesktop shared framework; provides System.Drawing.Common.dll, Microsoft.Win32.SystemEvents.dll and System.Security.Cryptography.ProtectedData.dll to the AegisDashboard delivery (NuGet package copies pruned from publish). Hashes of the framework-provided DLLs are recorded per component below."
+        },
+        {
+          "type": "application",
+          "name": "Microsoft.AspNetCore.App",
+          "version": "10.0.16",
+          "description": "Referenced via <FrameworkReference> in AegisDashboard.csproj; 10.0.14 also installed."
+        },
+        {
+          "type": "application",
+          "name": "PowerShell",
+          "version": "7.6.11",
+          "description": "Get-FileHash (SHA-256/SHA-512) used for every hash measurement recorded in this SBOM."
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "AegisDashboard",
+      "version": "1.0.0",
+      "description": "Local-first AI Security Gateway & Credential Governance Desktop Application"
+    },
+    "properties": [
+      {
+        "name": "agd:sbom:revision-history",
+        "value": "v2 (repo HEAD e13dd5c, 2026-10-18) -> v3 (commit 9baa5d88, 2026-12-30) -> v4 (2027-01-01) -> v5 (this file, 2027-01-01). v4 is a content superset of v3: it restores System.Drawing.Common and Microsoft.Win32.SystemEvents (removed in v3 although packages.lock.json proves both are in the resolved net10.0 dependency graph), replaces the mis-attributed component hashes with measured .nupkg file hashes, and adds NuGet content hashes, per-file shipped hashes, the toolchain record and test-only packages. v5 corrects a v4 measurement artifact: v4's two vendor-hash 'corrections' (tailwind.min.js f095de8d..., all.min.css 5a4d854d...) were measured on a CRLF-normalized working copy and do not match the shipped bytes; the shipped files are LF-normalized (src/AegisDashboard/.gitattributes text eol=lf) and hash to the v2/v3 values (tailwind.min.js 176e8946..., all.min.css 1edb1725...), which v5 restores. Both EOL forms are recorded in the per-component correction notes. No other v4 content changed in v5."
+      },
+      {
+        "name": "agd:sbom:hash-convention",
+        "value": "Component `hashes[]` (SHA-256) = SHA-256 of the .nupkg file in the local NuGet restore cache (%USERPROFILE%\\.nuget\\packages\\<id>\\<version>\\<id>.<version>.nupkg), measured with PowerShell Get-FileHash on 2027-01-01. This is DISTINCT from the `contentHash` in packages.lock.json: the NuGet content hash is a SHA-512 computed over the package content EXCLUDING the repository signature entry `.signature.p7s` (all 9 NuGet packages listed here are nuget.org-signed), per NuGet/Home#10787 and the NuGet client source. The lock-file contentHash is recorded per component in the `nuget:contentHash` property (base64, verbatim from packages.lock.json) and must never be conflated with the .nupkg file hash. Cross-checks performed: (1) every package's `.nupkg.sha512` sidecar equals the on-disk .nupkg bytes; (2) `.nupkg.metadata` contentHash equals the lock-file contentHash; (3) a fresh download of microsoft.web.webview2@1.0.4258.31 from nuget.org is byte-identical to the cached .nupkg (SHA-512 1e5195c2fc8ffc85a25c053c2b9ed59a0e7d9216370d630ec4c9c7e001eeb05472d3fbc3023288b5750854d5e25d76aae022df499c8d522735c0e2259cf2ec3d, SHA-256 56f7f4b8bf9aee4b8efefbbdd4f67d5f74ebd1b100ed0806da71bf76af481aa9)."
+      },
+      {
+        "name": "agd:sbom:delivery",
+        "value": "Two executables are delivered: (1) AegisDashboard - WPF + WinForms app; its <FrameworkReference> to Microsoft.WindowsDesktop.App causes the NuGet copies of System.Drawing.Common, Microsoft.Win32.SystemEvents and System.Security.Cryptography.ProtectedData to be pruned from the publish output (framework-provided instead); (2) Aegis.CertificateHost - net10.0-windows console host WITHOUT the WindowsDesktop framework reference, therefore it SHIPS those package DLLs. Per-delivery facts are recorded in each component's `agd:file:*` / `agd:framework:*` properties."
+      },
+      {
+        "name": "agd:sbom:measurement",
+        "value": "Measured 2027-01-01 (UTC+08:00) in the agd-supply-chain worktree at base revision e13dd5c (origin/main). Restore: `dotnet restore Aegis.slnx --force` with the repository-root nuget.config pinning nuget.org as the sole source (packageSourceMapping wildcard). Build: `dotnet build Aegis.slnx -c Release`. Publish: `dotnet publish -c Release` for both executables. Evidence location `publish/<file>` refers to the respective executable's publish output directory (src/AegisDashboard/bin/Release/net10.0-windows/publish or src/Aegis.CertificateHost/bin/Release/net10.0-windows/publish)."
+      },
+      {
+        "name": "agd:sbom:test-packages",
+        "value": "Test-only packages carry scope=excluded and are NOT shipped. Their test-only transitive dependencies are likewise not shipped and are enumerated here for completeness: xunit.abstractions 2.0.3, xunit.analyzers 1.18.0, xunit.assert 2.9.3, xunit.core 2.9.3, xunit.extensibility.core 2.9.3, xunit.extensibility.execution 2.9.3, Microsoft.CodeCoverage 17.14.1, Microsoft.TestPlatform.ObjectModel 17.14.1, Microsoft.TestPlatform.TestHost 17.14.1, Newtonsoft.Json 13.0.3. Full resolved graph: tests/Aegis.Tests/packages.lock.json. The two IpcPoc test projects (tests/Aegis.IpcPoc.Server, tests/Aegis.IpcPoc.Client) carry no PackageReference (ProjectReference only)."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Web.WebView2@1.0.4258.31",
+      "name": "Microsoft.Web.WebView2",
+      "version": "1.0.4258.31",
+      "purl": "pkg:nuget/Microsoft.Web.WebView2@1.0.4258.31",
+      "scope": "required",
+      "copyright": "Copyright (C) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "56f7f4b8bf9aee4b8efefbbdd4f67d5f74ebd1b100ed0806da71bf76af481aa9" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Microsoft WebView2 SDK License (BSD-3-Clause-style)",
+            "url": "https://aka.ms/webview"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "sHVZ2MQrHT1J3q5/6csn0fIP27rzpTO/RRC+wPQDrZheB7T4t2n+vVbY6SdCKr4WRV9s/gmBM3PPMWWJtoDzMg==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/AegisDashboard/AegisDashboard.csproj" },
+        { "name": "agd:delivery", "value": "Shipped in the AegisDashboard publish only; Aegis.CertificateHost does not reference this package." },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.Core.dll", "value": "d60e6e94245078cb56e44ebd5f360dc04bf18e460136be93bfc4cfca43b98505" },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.Wpf.dll", "value": "4cbabd120344cc47f313f168fb86022d8f7423e09adff43da643e0e88570fa0c" },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.WinForms.dll", "value": "84b5772260dbdfe95591197edc9315dcd2cc86ad610e4b14ddd5e4291e31a381" },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.Core.xml", "value": "8684cd74000c77533e563785208308ada63808da85825206856cab11a9eeffce" },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.Wpf.xml", "value": "0eff898556c2010ad07f29d9ada70fb1e14255c6ae574df8be4396de0f397c3a" },
+        { "name": "agd:file:AegisDashboard/Microsoft.Web.WebView2.WinForms.xml", "value": "6a8ec199373824fdebceda7b3d780d0b31c82edceae04d92391027c971dea6c2" },
+        { "name": "agd:file:AegisDashboard/runtimes/win-x64/native/WebView2Loader.dll", "value": "3426dcc55fdfb8b5e7ac623cf33b4ccf283fbf68a0c5a65bddfdb4d749a8abee" },
+        { "name": "agd:file:AegisDashboard/runtimes/win-x86/native/WebView2Loader.dll", "value": "87c61e2cae380112c60853e28178b8ea9a0d63739fc03cead680d4ad3fde6b7d" },
+        { "name": "agd:file:AegisDashboard/runtimes/win-arm64/native/WebView2Loader.dll", "value": "4f48cb32d34298c86cca2108057eea0d900b5e422575e926e8086318a0b9cbf0" },
+        { "name": "agd:package-source-folders", "value": "Shipped Core.dll (d60e6e94...) is byte-identical in lib/net462 and lib_manual/netcoreapp3.0. Shipped Wpf.dll (4cbabd12...) comes from lib_manual/net5.0-windows10.0.17763.0. Shipped WinForms.dll (84b57722...) comes from lib_manual/netcoreapp3.0. Shipped XML documentation files match the lib/net462 copies. Correction note: SBOM v2/v3 recorded d60e6e94... as the component hash, but that value is the Core.dll file hash; the .nupkg file hash is 56f7f4b8... (recorded here)." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/AegisDashboard/AegisDashboard.csproj" },
+          { "location": "publish/Microsoft.Web.WebView2.Core.dll" },
+          { "location": "publish/Microsoft.Web.WebView2.Wpf.dll" },
+          { "location": "publish/Microsoft.Web.WebView2.WinForms.dll" },
+          { "location": "publish/runtimes/win-x64/native/WebView2Loader.dll" },
+          { "location": "publish/runtimes/win-x86/native/WebView2Loader.dll" },
+          { "location": "publish/runtimes/win-arm64/native/WebView2Loader.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.ML.Tokenizers@2.0.1",
+      "name": "Microsoft.ML.Tokenizers",
+      "version": "2.0.1",
+      "purl": "pkg:nuget/Microsoft.ML.Tokenizers@2.0.1",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "9e738ea79a9b9e0615b1c9134838861353069c04734fc665501e02f5638674b9" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "RZN3zslVWinBCMDAnbZWEY8lQbMkP54Yxm1s5NigPcrvYFzXMrDjNcVM9afq4SZHf1BV1rEmO0p7ZdfBLDbu4g==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/Aegis.Core/Aegis.Core.csproj" },
+        { "name": "agd:delivery", "value": "Shipped in both deliveries." },
+        { "name": "agd:file:AegisDashboard/Microsoft.ML.Tokenizers.dll", "value": "3130d6ab12517ce8b0bae3c59cc6edc8145b1bcc64221c06ad7d603a802ee5b5" },
+        { "name": "agd:file:Aegis.CertificateHost/Microsoft.ML.Tokenizers.dll", "value": "3130d6ab12517ce8b0bae3c59cc6edc8145b1bcc64221c06ad7d603a802ee5b5" }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj" },
+          { "location": "publish/Microsoft.ML.Tokenizers.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.ML.Tokenizers.Data.Cl100kBase@2.0.1",
+      "name": "Microsoft.ML.Tokenizers.Data.Cl100kBase",
+      "version": "2.0.1",
+      "purl": "pkg:nuget/Microsoft.ML.Tokenizers.Data.Cl100kBase@2.0.1",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "80370b73f44eddd22a88fe38c3a365a1287638bb2870e7ff5d945269cffd2316" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "dS5fmNEnBJXMbROAciWg3V/Oo1MoDtUwXwr8ZYSVpctXaY2cZq/0t634BsAAzbN0dmO1iYhWaD8Zah2VT6hfFg==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/Aegis.Core/Aegis.Core.csproj" },
+        { "name": "agd:delivery", "value": "Shipped in both deliveries." },
+        { "name": "agd:file:AegisDashboard/Microsoft.ML.Tokenizers.Data.Cl100kBase.dll", "value": "3f0f8da45a21563bdc8874a1dbd548c623c211fb8b10dd6e001b62ab5fa2fd69" },
+        { "name": "agd:file:Aegis.CertificateHost/Microsoft.ML.Tokenizers.Data.Cl100kBase.dll", "value": "3f0f8da45a21563bdc8874a1dbd548c623c211fb8b10dd6e001b62ab5fa2fd69" }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj" },
+          { "location": "publish/Microsoft.ML.Tokenizers.Data.Cl100kBase.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.ML.Tokenizers.Data.O200kBase@2.0.1",
+      "name": "Microsoft.ML.Tokenizers.Data.O200kBase",
+      "version": "2.0.1",
+      "purl": "pkg:nuget/Microsoft.ML.Tokenizers.Data.O200kBase@2.0.1",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "68f94bdee9dee550e00cf5df2eb693df9f96b406a042a57537503e4655e9f261" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "mw9r17cY+p3rUWUG5NP/K8QdR2BgTQlnKxosAWqEJo1KrR/lRHrRxXXzIgvEJJ04sOo7agD6QV/GNgclt0T+JA==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/Aegis.Core/Aegis.Core.csproj" },
+        { "name": "agd:delivery", "value": "Shipped in both deliveries." },
+        { "name": "agd:file:AegisDashboard/Microsoft.ML.Tokenizers.Data.O200kBase.dll", "value": "82fd8c524b775032de706c3283202bc8ba7219f4ee9d441d53725660404a3933" },
+        { "name": "agd:file:Aegis.CertificateHost/Microsoft.ML.Tokenizers.Data.O200kBase.dll", "value": "82fd8c524b775032de706c3283202bc8ba7219f4ee9d441d53725660404a3933" },
+        { "name": "agd:package-source-folder", "value": "Shipped DLL comes from lib/net8.0." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj" },
+          { "location": "publish/Microsoft.ML.Tokenizers.Data.O200kBase.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/QRCoder@1.8.1",
+      "name": "QRCoder",
+      "version": "1.8.1",
+      "purl": "pkg:nuget/QRCoder@1.8.1",
+      "scope": "required",
+      "copyright": "Copyright (c) 2013-2025 Raffael Herrmann. Copyright (c) 2024-2025 Shane Krueger. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "d3fe5c80c742b6a2ef8a31734c06600e2d674806a97f36f4af97b0d2871de309" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "aGfRFpU/IPexAtEOEXCNxC3fMCAqgn6kqALRvXt6LxVAW0VolSDGHiyrY+o2CJgTITOsMpsrsDi7svMJaJ9Vfg==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/Aegis.Core/Aegis.Core.csproj" },
+        { "name": "agd:delivery", "value": "Shipped in both deliveries." },
+        { "name": "agd:file:AegisDashboard/QRCoder.dll", "value": "c4c40d29f6f96b8b1833f298dd45d2199c12b117d08da20b5a3e62694f984e4c" },
+        { "name": "agd:file:Aegis.CertificateHost/QRCoder.dll", "value": "c4c40d29f6f96b8b1833f298dd45d2199c12b117d08da20b5a3e62694f984e4c" },
+        { "name": "agd:package-source-folder", "value": "Shipped DLL comes from lib/net6.0." },
+        { "name": "agd:notes", "value": "QRCoder 1.8.1 declares System.Drawing.Common 6.0.0 as a dependency (see that component)." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj" },
+          { "location": "publish/QRCoder.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/System.Security.Cryptography.ProtectedData@10.0.12",
+      "name": "System.Security.Cryptography.ProtectedData",
+      "version": "10.0.12",
+      "purl": "pkg:nuget/System.Security.Cryptography.ProtectedData@10.0.12",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "1a7141d14f254a9b10b5b996f265cac139be666eea133635f53ba0385bc4d674" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "wO0W8VDMeRJZakRySOmemAnrBZMwEFRlbfBtATxUiLf2I3IhSRnCp1Vt157NWptdE4IJ7eftd5n8q9LtaKHFTQ==" },
+        { "name": "agd:dependency-path", "value": "Direct: src/Aegis.Core/Aegis.Core.csproj and src/Aegis.Platforms.Windows/Aegis.Platforms.Windows.csproj" },
+        { "name": "agd:delivery:AegisDashboard", "value": "NOT shipped in the AegisDashboard publish: the Microsoft.WindowsDesktop.App 10.0.16 shared framework provides System.Security.Cryptography.ProtectedData.dll, so the NuGet copy is pruned." },
+        { "name": "agd:framework:Microsoft.WindowsDesktop.App@10.0.16/System.Security.Cryptography.ProtectedData.dll", "value": "de8ce91b9a4bc7559e2d631554b167796ac2f47525c2fd39689929712b8d1562" },
+        { "name": "agd:delivery:Aegis.CertificateHost", "value": "Shipped as a package DLL (CertificateHost has no WindowsDesktop framework reference)." },
+        { "name": "agd:file:Aegis.CertificateHost/System.Security.Cryptography.ProtectedData.dll", "value": "b61a1445b99a1486a5d9abbd45d766497f136270f5b04862defee1fc054ded14" },
+        { "name": "agd:package-source-folder", "value": "Shipped DLL comes from lib/net10.0." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj" },
+          { "location": "src/Aegis.Platforms.Windows/Aegis.Platforms.Windows.csproj" },
+          { "location": "publish/Aegis.CertificateHost/System.Security.Cryptography.ProtectedData.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Google.Protobuf@3.30.2",
+      "name": "Google.Protobuf",
+      "version": "3.30.2",
+      "purl": "pkg:nuget/Google.Protobuf@3.30.2",
+      "scope": "required",
+      "copyright": "Copyright 2015, Google Inc.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "19bc9a44b781372bc9af1e3e4a481ec02964d67093b5d13bb0daa74a393c5413" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause",
+            "url": "https://licenses.nuget.org/BSD-3-Clause"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw==" },
+        { "name": "agd:dependency-path", "value": "Transitive: Microsoft.ML.Tokenizers 2.0.1 -> Google.Protobuf 3.30.2 (also required by the two Tokenizer data packages)." },
+        { "name": "agd:delivery", "value": "Shipped in both deliveries." },
+        { "name": "agd:file:AegisDashboard/Google.Protobuf.dll", "value": "b71be7a4e721d1b79456a0b52602a01a4414eb09bab4a04400f6f9d8a3895157" },
+        { "name": "agd:file:Aegis.CertificateHost/Google.Protobuf.dll", "value": "b71be7a4e721d1b79456a0b52602a01a4414eb09bab4a04400f6f9d8a3895157" },
+        { "name": "agd:package-source-folder", "value": "Shipped DLL comes from lib/net5.0." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "publish/Google.Protobuf.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/System.Drawing.Common@6.0.0",
+      "name": "System.Drawing.Common",
+      "version": "6.0.0",
+      "purl": "pkg:nuget/System.Drawing.Common@6.0.0",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "ffd11a01b11e3a310b452319688992d4ef059947bc8f85ae154c3554eacfc80a" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "NfuoKUiP2nUWwKZN6twGqXioIe1zVD0RIj2t976A+czLHr2nY454RwwXs6JU9Htc6mwqL6Dn/nEL3dpVf2jOhg==" },
+        { "name": "agd:dependency-path", "value": "Transitive: QRCoder 1.8.1 -> System.Drawing.Common 6.0.0. Present in the resolved net10.0 graph of Aegis.Core / Aegis.Platforms.Windows / Aegis.CertificateHost / Aegis.Tests per packages.lock.json; SBOM v3 (9baa5d88) removed this component in error and v4 restores it." },
+        { "name": "agd:delivery:AegisDashboard", "value": "NOT shipped in the AegisDashboard publish: the Microsoft.WindowsDesktop.App 10.0.16 shared framework provides System.Drawing.Common.dll, so the NuGet copy is pruned." },
+        { "name": "agd:framework:Microsoft.WindowsDesktop.App@10.0.16/System.Drawing.Common.dll", "value": "dc3ad6e1c37ddd69b3388361295936ffd06fde8f7891ee31d5547453da0c5c94" },
+        { "name": "agd:delivery:Aegis.CertificateHost", "value": "Shipped as package DLLs (CertificateHost has no WindowsDesktop framework reference)." },
+        { "name": "agd:file:Aegis.CertificateHost/System.Drawing.Common.dll", "value": "98d07e6b1e7d3641a8608a360b3dc273fe8a0f78926b6e1e5f679a7a074d491f" },
+        { "name": "agd:file:Aegis.CertificateHost/runtimes/win/lib/net6.0/System.Drawing.Common.dll", "value": "4d3001697df50cca54f32ed2dbbd1f3f415b48d5d756b1bf9500a43ae9b68da0" },
+        { "name": "agd:file:Aegis.CertificateHost/runtimes/unix/lib/net6.0/System.Drawing.Common.dll", "value": "89ea595ccb1fd1384480c1e30bd487c92af5d06d3b06f295323eff601acd9019" },
+        { "name": "agd:package-source-folder", "value": "Root shipped DLL comes from lib/net6.0." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj (Transitive via QRCoder)" },
+          { "location": "publish/Aegis.CertificateHost/System.Drawing.Common.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Win32.SystemEvents@6.0.0",
+      "name": "Microsoft.Win32.SystemEvents",
+      "version": "6.0.0",
+      "purl": "pkg:nuget/Microsoft.Win32.SystemEvents@6.0.0",
+      "scope": "required",
+      "copyright": "Copyright (c) Microsoft Corporation. All rights reserved.",
+      "hashes": [
+        { "alg": "SHA-256", "content": "37d11565b979c35567332c065f26955b34fd961f3889a277683e3c848064d730" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://licenses.nuget.org/MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "nuget:contentHash", "value": "hqTM5628jSsQiv+HGpiq3WKBl2c8v1KZfby2J6Pr7pEPlK9waPdgEO6b8A/+/xn/yZ9ulv8HuqK71ONy2tg67A==" },
+        { "name": "agd:dependency-path", "value": "Transitive: QRCoder 1.8.1 -> System.Drawing.Common 6.0.0 -> Microsoft.Win32.SystemEvents 6.0.0. Present in the resolved net10.0 graph per packages.lock.json; SBOM v3 (9baa5d88) removed this component in error and v4 restores it." },
+        { "name": "agd:delivery:AegisDashboard", "value": "NOT shipped in the AegisDashboard publish: the Microsoft.WindowsDesktop.App 10.0.16 shared framework provides Microsoft.Win32.SystemEvents.dll, so the NuGet copy is pruned." },
+        { "name": "agd:framework:Microsoft.WindowsDesktop.App@10.0.16/Microsoft.Win32.SystemEvents.dll", "value": "6827400f84fc1119eb43a53478f13074e74ff6f1b5eb4930eb8469f2fc6c1500" },
+        { "name": "agd:delivery:Aegis.CertificateHost", "value": "Shipped as package DLLs (CertificateHost has no WindowsDesktop framework reference)." },
+        { "name": "agd:file:Aegis.CertificateHost/Microsoft.Win32.SystemEvents.dll", "value": "ca495bf6c86b7f092d624928101985a941532d149dcd8acfea170f8a53be8850" },
+        { "name": "agd:file:Aegis.CertificateHost/runtimes/win/lib/net6.0/Microsoft.Win32.SystemEvents.dll", "value": "142cce4ed8ac9da22d69c38a6f22738abfb22090dc9313e8b58e6f91978e89af" },
+        { "name": "agd:package-source-folder", "value": "Root shipped DLL comes from lib/net6.0." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/Aegis.Core/Aegis.Core.csproj (Transitive via System.Drawing.Common)" },
+          { "location": "publish/Aegis.CertificateHost/Microsoft.Win32.SystemEvents.dll" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "vendor:tailwindcss:3.4.17",
+      "name": "Tailwind CSS (Local Bundled Standalone Runtime)",
+      "version": "3.4.17",
+      "scope": "required",
+      "hashes": [
+        { "alg": "SHA-256", "content": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/tailwindcss/tailwind.min.js", "value": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15" },
+        { "name": "agd:notes", "value": "Correction note (v5): the actual shipped bytes of tailwind.min.js are LF-normalized (83 bare LF line endings, 0 CRLF; enforced by src/AegisDashboard/.gitattributes text eol=lf) and hash to 176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15 — the value SBOM v2/v3 recorded. SBOM v4 recorded f095de8d799a0281a19b0e349553ecb105c4b16dd4b94a2d568ad5fbd172cd79, which was measured on a CRLF-normalized working copy and does not match the shipped bytes; v4's 'correction' was therefore a measurement-form artifact and is reverted in v5. Both forms are recorded for traceability: shipped LF form = 176e8946... (407279 bytes); non-shipped CRLF form = f095de8d... The repository file, the git blob, and the publish copy are byte-identical (LF form)." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/AegisDashboard/wwwroot/vendor/tailwindcss/tailwind.min.js" },
+          { "location": "publish/wwwroot/vendor/tailwindcss/tailwind.min.js" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "vendor:fontawesome:6.4.0",
+      "name": "Font Awesome Free (Local Bundled CSS & Webfonts)",
+      "version": "6.4.0",
+      "scope": "required",
+      "hashes": [
+        { "alg": "SHA-256", "content": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf" }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Font Awesome Free License (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT)",
+            "url": "https://fontawesome.com/license/free"
+          }
+        }
+      ],
+      "properties": [
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/fontawesome/css/all.min.css", "value": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf" },
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/fontawesome/webfonts/fa-solid-900.woff2", "value": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880" },
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/fontawesome/webfonts/fa-regular-400.woff2", "value": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35" },
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/fontawesome/webfonts/fa-brands-400.woff2", "value": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207" },
+        { "name": "agd:file:repo/src/AegisDashboard/wwwroot/vendor/fontawesome/webfonts/fa-v4compatibility.woff2", "value": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d" },
+        { "name": "agd:notes", "value": "The component-level hashes[] entry is all.min.css. Correction note (v5): the actual shipped bytes of all.min.css are LF-normalized (8 bare LF line endings, 0 CRLF; enforced by src/AegisDashboard/.gitattributes text eol=lf) and hash to 1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf — the value SBOM v2/v3 recorded. SBOM v4 recorded 5a4d854df191c15c17a5747ac238a6dced61ae3ef85a9139b680f9873252b257, which was measured on a CRLF-normalized working copy and does not match the shipped bytes; v4's 'correction' was therefore a measurement-form artifact and is reverted in v5. Both forms are recorded for traceability: shipped LF form = 1edb1725... (102025 bytes); non-shipped CRLF form = 5a4d854d... The four .woff2 hashes recorded in v2/v3 match measurement (binary files, no EOL normalization). Repository files and publish copies are byte-identical." }
+      ],
+      "evidence": {
+        "occurrences": [
+          { "location": "src/AegisDashboard/wwwroot/vendor/fontawesome/css/all.min.css" },
+          { "location": "src/AegisDashboard/wwwroot/vendor/fontawesome/webfonts/" },
+          { "location": "publish/wwwroot/vendor/fontawesome/css/all.min.css" }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/coverlet.collector@6.0.4",
+      "name": "coverlet.collector",
+      "version": "6.0.4",
+      "purl": "pkg:nuget/coverlet.collector@6.0.4",
+      "scope": "excluded",
+      "properties": [
+        { "name": "nuget:contentHash", "value": "lkhqpF8Pu2Y7IiN7OntbsTtdbpR1syMsm2F3IgX6ootA4ffRqWL5jF7XipHuZQTdVuWG/gVAAcf8mjk8Tz0xPg==" },
+        { "name": "agd:test-only", "value": "Test infrastructure only (tests/Aegis.Tests); NOT shipped in any delivery." }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.NET.Test.Sdk@17.14.1",
+      "name": "Microsoft.NET.Test.Sdk",
+      "version": "17.14.1",
+      "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@17.14.1",
+      "scope": "excluded",
+      "properties": [
+        { "name": "nuget:contentHash", "value": "HJKqKOE+vshXra2aEHpi2TlxYX7Z9VFYkr+E5rwEvHC8eIXiyO+K9kNm8vmNom3e2rA56WqxU+/N9NJlLGXsJQ==" },
+        { "name": "agd:test-only", "value": "Test infrastructure only (tests/Aegis.Tests); NOT shipped in any delivery." }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit@2.9.3",
+      "name": "xunit",
+      "version": "2.9.3",
+      "purl": "pkg:nuget/xunit@2.9.3",
+      "scope": "excluded",
+      "properties": [
+        { "name": "nuget:contentHash", "value": "TlXQBinK35LpOPKHAqbLY4xlEen9TBafjs0V5KnA4wZsoQLQJiirCR4CbIXvOH8NzkW4YeJKP5P/Bnrodm0h9Q==" },
+        { "name": "agd:test-only", "value": "Test infrastructure only (tests/Aegis.Tests); NOT shipped in any delivery." }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.runner.visualstudio@3.1.4",
+      "name": "xunit.runner.visualstudio",
+      "version": "3.1.4",
+      "purl": "pkg:nuget/xunit.runner.visualstudio@3.1.4",
+      "scope": "excluded",
+      "properties": [
+        { "name": "nuget:contentHash", "value": "5mj99LvCqrq3CNi06xYdyIAXOEh+5b33F2nErCzI5zWiDdLHXiPXEWFSUAF8zlIv0ZWqjZNCwHTQeAPYbF3pCg==" },
+        { "name": "agd:test-only", "value": "Test infrastructure only (tests/Aegis.Tests); NOT shipped in any delivery." }
+      ]
+    }
+  ]
+}
