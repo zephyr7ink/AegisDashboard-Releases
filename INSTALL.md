@@ -26,7 +26,7 @@ Get-FileHash .\AegisDashboard-RC0-d05f9d7.zip -Algorithm SHA256
 | 資料夾 | 內容 |
 | :-- | :-- |
 | `AegisDashboard\` | 主程式（`AegisDashboard.exe`）＋ `SBOM.json`＋`THIRD_PARTY_NOTICES.md`＋`wwwroot\`（含 vendor 前端資產） |
-| `Aegis.CertificateHost\` | **Companion 工具**（憑證託管）。無參數執行時 fail-closed：輸出 `{"success":false,"error":"CUSTODIAN_OPERATION_FAILED"}` 並以 ExitCode 1 退出。需明確操作參數（如 `--isolated-root <目錄>`）才會執行對應操作，一般使用者勿随意啟動。 |
+| `Aegis.CertificateHost\` | **Companion 工具**（憑證託管）。無參數執行時 fail-closed：輸出 `{"success":false,"error":"CUSTODIAN_OPERATION_FAILED"}` 並以 ExitCode 1 退出。需明確操作參數（如 `--isolated-root <目錄>`）才會執行對應操作，一般使用者勿隨機啟動。 |
 
 ## 4. 啟動
 
